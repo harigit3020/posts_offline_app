@@ -54,6 +54,10 @@ class PostsNotifier extends AsyncNotifier<List<Post>> {
     state = await AsyncValue.guard(_loadPosts);
   }
 
+  void setSyncedPosts(List<Post> posts) {
+    state = AsyncData(posts);
+  }
+
   Future<List<Post>> _loadPosts() {
     return _postRepository.fetchPosts();
   }

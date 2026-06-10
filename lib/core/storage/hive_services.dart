@@ -16,11 +16,14 @@ class HiveService {
     await Future.wait([
       Hive.openBox(HiveBoxes.theme),
       Hive.openBox<PostModel>(HiveBoxes.posts),
+      Hive.openBox(HiveBoxes.metadata),
     ]);
   }
 
   static Box get themeBox => Hive.box(HiveBoxes.theme);
 
   static Box<PostModel> get postsBox => Hive.box<PostModel>(HiveBoxes.posts);
+
+  static Box get metadataBox => Hive.box(HiveBoxes.metadata);
 
 }
