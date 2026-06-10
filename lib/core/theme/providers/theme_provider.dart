@@ -23,7 +23,11 @@ class ThemeNotifier extends Notifier<ThemeState> {
   ThemeState build() {
     _themeRepository = ref.read(themeRepositoryProvider);
 
-    return ThemeState(themeMode: _themeRepository.getThemeMode());
+    return ThemeState(
+      themeMode: _themeRepository.getThemeMode(),
+      colorSeed: _themeRepository.getColorSeed(),
+      fontStyle: _themeRepository.getFontStyle(),
+    );
   }
 
   Future<void> toggleTheme() async {
@@ -32,5 +36,23 @@ class ThemeNotifier extends Notifier<ThemeState> {
 
     state = nextState;
     await _themeRepository.saveThemeMode(nextThemeMode);
+  }
+
+  Future<void> setColorSeed(AppColorSeed colorSeed) async {
+    if (state.colorSeed == colorSeed) {
+      return;
+    }
+
+    state = state.copyWith(colorSeed: colorSeed);
+    await _themeRepository.saveColorSeed(colorSeed);
+  }
+
+  Future<void> setFontStyle(AppFontStyle fontStyle) async {
+    if (state.fontStyle == fontStyle) {
+      return;
+    }
+
+    state = state.copyWith(fontStyle: fontStyle);
+    await _themeRepository.saveFontStyle(fontStyle);
   }
 }

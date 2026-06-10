@@ -12,15 +12,13 @@ class MainApp extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     ref.watch(syncServiceProvider);
 
-    final themeMode = ref.watch(
-      themeProvider.select((themeState) => themeState.themeMode),
-    );
+    final themeState = ref.watch(themeProvider);
 
     return MaterialApp(
       debugShowCheckedModeBanner: false,
-      theme: AppTheme.lightTheme,
-      darkTheme: AppTheme.darkTheme,
-      themeMode: themeMode,
+      theme: AppTheme.lightTheme(themeState),
+      darkTheme: AppTheme.darkTheme(themeState),
+      themeMode: themeState.themeMode,
       home: const PostsPage(),
     );
   }

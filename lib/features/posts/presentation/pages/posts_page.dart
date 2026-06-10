@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:posts_offline/core/theme/providers/theme_provider.dart';
+import 'package:posts_offline/core/theme/providers/theme_state.dart';
 import 'package:posts_offline/features/posts/presentation/providers/posts_provider.dart';
 import 'package:posts_offline/features/posts/presentation/widgets/network_status_banner.dart';
 import 'package:posts_offline/features/posts/presentation/widgets/post_list_item.dart';
@@ -16,9 +17,7 @@ class PostsPage extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Posts'),
-        actions: const [
-          _ThemeToggleButton(),
-        ],
+        actions: const [_ThemeToggleButton(), _ThemeSettingsButton()],
       ),
       body: RefreshIndicator(
         onRefresh: () => ref.read(postsProvider.notifier).refreshPosts(),
@@ -52,6 +51,92 @@ class PostsPage extends ConsumerWidget {
           },
         ),
       ),
+    );
+  }
+}
+
+class _ThemeSettingsButton extends StatelessWidget {
+  const _ThemeSettingsButton();
+
+  @override
+  Widget build(BuildContext context) {
+    return IconButton(
+      tooltip: 'Theme settings',
+      icon: const Icon(Icons.palette_outlined),
+      onPressed: () {
+        showDialog<void>(
+          context: context,
+          builder: (context) => const _ThemeSettingsDialog(),
+        );
+      },
+    );
+  }
+}
+
+class _ThemeSettingsDialog extends ConsumerWidget {
+  const _ThemeSettingsDialog();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final selectedColorSeed = ref.watch(
+      themeProvider.select((themeState) => themeState.colorSeed),
+    );
+    final selectedFontStyle = ref.watch(
+      themeProvider.select((themeState) => themeState.fontStyle),
+    );
+
+    return AlertDialog(
+      title: const Text('Theme'),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text('Color', style: Theme.of(context).textTheme.titleSmall),
+          const SizedBox(height: 8),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (final colorSeed in AppColorSeed.values)
+                ChoiceChip(
+                  label: Text(colorSeed.name),
+                  selected: selectedColorSeed == colorSeed,
+                  avatar: CircleAvatar(backgroundColor: colorSeed.color),
+                  onSelected: (_) {
+                    ref.read(themeProvider.notifier).setColorSeed(colorSeed);
+                  },
+                ),
+            ],
+          ),
+          const SizedBox(height: 20),
+          Text('Font', style: Theme.of(context).textTheme.titleSmall),
+          const SizedBox(height: 8),
+          DropdownButtonFormField<AppFontStyle>(
+            value: selectedFontStyle,
+            decoration: const InputDecoration(border: OutlineInputBorder()),
+            items: [
+              for (final fontStyle in AppFontStyle.values)
+                DropdownMenuItem(
+                  value: fontStyle,
+                  child: Text(fontStyle.label),
+                ),
+            ],
+            onChanged: (fontStyle) {
+              if (fontStyle == null) {
+                return;
+              }
+
+              ref.read(themeProvider.notifier).setFontStyle(fontStyle);
+            },
+          ),
+        ],
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: const Text('Close'),
+        ),
+      ],
     );
   }
 }
@@ -113,11 +198,7 @@ class _PostsErrorView extends ConsumerWidget {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Icon(
-                  Icons.error_outline,
-                  color: colorScheme.error,
-                  size: 40,
-                ),
+                Icon(Icons.error_outline, color: colorScheme.error, size: 40),
                 const SizedBox(height: 12),
                 Text(
                   'Unable to load posts',
