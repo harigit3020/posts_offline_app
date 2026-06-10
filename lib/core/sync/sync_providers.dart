@@ -61,8 +61,7 @@ class LastSyncNotifier extends Notifier<DateTime?> {
 final syncServiceProvider = Provider<SyncService>((ref) {
   final service = SyncService(
     networkInfo: ref.watch(networkInfoProvider),
-    remoteDataSource: ref.watch(postsRemoteDataSourceProvider),
-    localDataSource: ref.watch(postsLocalDataSourceProvider),
+    postRepository: ref.watch(postRepositoryProvider),
     metadataDataSource: ref.watch(syncMetadataDataSourceProvider),
     onStatusChanged: (status) {
       ref.read(syncStatusProvider.notifier).setStatus(status);

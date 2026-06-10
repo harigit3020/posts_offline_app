@@ -5,30 +5,26 @@ import 'package:posts_offline/core/network/api_exception.dart';
 import 'package:posts_offline/core/network/network_info.dart';
 import 'package:posts_offline/core/storage/sync_metadata_data_source.dart';
 import 'package:posts_offline/core/sync/sync_status.dart';
-import 'package:posts_offline/features/posts/data/datasources/posts_local_data_source.dart';
-import 'package:posts_offline/features/posts/data/datasources/posts_remote_data_source.dart';
 import 'package:posts_offline/features/posts/domain/entities/post.dart';
+import 'package:posts_offline/features/posts/domain/repositories/post_repository.dart';
 
 class SyncService {
   SyncService({
     required NetworkInfo networkInfo,
-    required PostsRemoteDataSource remoteDataSource,
-    required PostsLocalDataSource localDataSource,
+    required PostRepository postRepository,
     required SyncMetadataDataSource metadataDataSource,
     required void Function(SyncStatus status) onStatusChanged,
     required void Function(DateTime? time) onLastSyncChanged,
     required void Function(List<Post> posts) onPostsSynced,
   })  : _networkInfo = networkInfo,
-        _remoteDataSource = remoteDataSource,
-        _localDataSource = localDataSource,
+        _postRepository = postRepository,
         _metadataDataSource = metadataDataSource,
         _onStatusChanged = onStatusChanged,
         _onLastSyncChanged = onLastSyncChanged,
         _onPostsSynced = onPostsSynced;
 
   final NetworkInfo _networkInfo;
-  final PostsRemoteDataSource _remoteDataSource;
-  final PostsLocalDataSource _localDataSource;
+  final PostRepository _postRepository;
   final SyncMetadataDataSource _metadataDataSource;
   final void Function(SyncStatus status) _onStatusChanged;
   final void Function(DateTime? time) _onLastSyncChanged;
@@ -89,8 +85,7 @@ class SyncService {
         throw const NoInternetException('Cannot sync while offline.');
       }
 
-      final posts = await _remoteDataSource.fetchPosts();
-      await _localDataSource.savePosts(posts);
+      final posts = await _postRepository.fetchPosts();
 
       final syncedAt = DateTime.now();
       await _metadataDataSource.saveLastSyncTime(syncedAt);
