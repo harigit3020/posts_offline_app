@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:posts_offline/core/sync/sync_providers.dart';
 import 'package:posts_offline/core/theme/app_theme.dart';
 import 'package:posts_offline/core/theme/providers/theme_provider.dart';
+import 'package:posts_offline/features/posts/presentation/pages/posts_page.dart';
 
 class MainApp extends ConsumerWidget {
   const MainApp({super.key});
@@ -16,10 +17,11 @@ class MainApp extends ConsumerWidget {
     );
 
     return MaterialApp(
+      debugShowCheckedModeBanner: false,
       theme: AppTheme.lightTheme,
       darkTheme: AppTheme.darkTheme,
       themeMode: themeMode,
-      home: const Scaffold(body: Center(child: Text('Hello World!'))),
+      home: const PostsPage(),
     );
   }
 }
