@@ -12,8 +12,20 @@ class NetworkException extends ApiException {
   const NetworkException(super.message, [super.cause]);
 }
 
+class NoInternetException extends ApiException {
+  const NoInternetException(super.message, [super.cause]);
+}
+
 class ServerException extends ApiException {
   const ServerException(super.message, [super.cause]);
+}
+
+class CacheException extends ApiException {
+  const CacheException(super.message, [super.cause]);
+}
+
+class EmptyCacheException extends CacheException {
+  const EmptyCacheException(super.message, [super.cause]);
 }
 
 class DataParsingException extends ApiException {

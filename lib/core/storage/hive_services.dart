@@ -1,5 +1,5 @@
 import 'package:hive_flutter/hive_flutter.dart';
-import 'package:posts_offline/core/features/posts/data/models/post_model.dart';
+import 'package:posts_offline/features/posts/data/models/post_model.dart';
 
 import 'hive_boxes.dart';
 
@@ -9,6 +9,10 @@ class HiveService {
   static Future<void> init() async {
     await Hive.initFlutter();
 
+    if (!Hive.isAdapterRegistered(PostModelAdapter().typeId)) {
+      Hive.registerAdapter(PostModelAdapter());
+    }
+
     await Future.wait([
       Hive.openBox(HiveBoxes.theme),
       Hive.openBox<PostModel>(HiveBoxes.posts),
@@ -17,6 +21,6 @@ class HiveService {
 
   static Box get themeBox => Hive.box(HiveBoxes.theme);
 
-  static Box get postsBox => Hive.box(HiveBoxes.posts);
+  static Box<PostModel> get postsBox => Hive.box<PostModel>(HiveBoxes.posts);
 
 }
